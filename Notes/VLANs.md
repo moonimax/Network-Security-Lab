@@ -1,4 +1,4 @@
-![](Attachments/Pasted%20image%2020261124183657.png)
+![](../Attachments/XSS%20find1.mp4)![](Attachments/Pasted%20image%2020261124183657.png)
 
 아래 문제를 해결하기 위해서는 다음과 같은 순서를 따라야 한다. 
 먼저, 각 PC에서 어떤 ip를 할당해야 적합한지 다 그려야한다.
@@ -54,3 +54,4 @@ PC2는 다음과 같이 설정해주자.
 
 자 이번에는 Broadcast ICMP를 보내 VLAN안에 있는 단말과만 소통이 가능한지도 확인해보도록 하자.
 
+![](../Attachments/XSS%20find1%201.mp4)
