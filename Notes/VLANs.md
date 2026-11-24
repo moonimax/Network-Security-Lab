@@ -36,3 +36,21 @@ PC2는 다음과 같이 설정해주자.
 그리고 다시 이어서 SW1 스위치에서 switchport mode acccess 기능을 통해서 VLAN에 속하는 인터페이스들을 설정해줘야한다.
 ![](../Attachments/Pasted%20image%2020261124191023.png)
 
+
+그렇게 하게 된다면 최종적으로는 VLAN은 아래와 같이 설정을 마무리하게 된다.
+
+![](../Attachments/Pasted%20image%2020261124191131.png)
+
+오예~~~
+이어서 과제에 있었던 VLAN 이름까지 바꿔주도록 하자.
+
+![](../Attachments/Pasted%20image%2020261124191303.png)
+
+
+최종적으로 마지막 연결 확인 단계에서 각 PC1, PC3, PC5에서 ping을 하게되면 Router의 경로를 지나 broadcast로 맺어진 end-point 단말과 소통이 가능해진다. 
+
+![](../Attachments/Pasted%20image%2020261124191546.png)
+
+
+자 이번에는 Broadcast ICMP를 보내 VLAN안에 있는 단말과만 소통이 가능한지도 확인해보도록 하자.
+
