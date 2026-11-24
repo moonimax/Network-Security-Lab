@@ -22,3 +22,17 @@ PC2는 다음과 같이 설정해주자.
 
 
 이어서 PC4, PC5, PC6를 해주면... 설정이 완료가 될 것이다.
+그래서 1차적으로 PC에 맞는 ip와 gateway 설정을 완료해주었다.
+
+![](../Attachments/Pasted%20image%2020261124185813.png)
+그리고 나서 위에 그림처럼 케이블이 연결되지 않는 인터페이스끼리 서로 케이블을 이어주자.
+
+그 다음은 R1 라우터와 연결되어 있는 모든 인터페이스 설정을 이어가도록 하자.
+![](../Attachments/Pasted%20image%2020261124190252.png)
+
+![](../Attachments/Pasted%20image%2020261124190449.png)![](../Attachments/Pasted%20image%2020261124190506.png)
+
+
+그리고 다시 이어서 SW1 스위치에서 switchport mode acccess 기능을 통해서 VLAN에 속하는 인터페이스들을 설정해줘야한다.
+![](../Attachments/Pasted%20image%2020261124191023.png)
+
