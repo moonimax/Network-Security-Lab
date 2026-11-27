@@ -13,9 +13,7 @@
 
 <video src="https://github.com/moonimax/Network-Security-Lab/raw/main/Attachments/XSS%20find1.mp4" controls width="640"></video>
 
-안 돌아가면: [영상 1 보기](../Attachments/XSS%20find1.mp4)
 
-(참고로 이 파일 이름이 `XSS find1.mp4`로 돼있는데 내용은 VLAN 실습이다. 정리할 때 `vlan_demo1.mp4` 같은 걸로 바꾸고 여기 참조도 같이 바꾸는 게 깔끔하다.)
 
 ![](../Attachments/Pasted%20image%2020261124183657.png)
 
