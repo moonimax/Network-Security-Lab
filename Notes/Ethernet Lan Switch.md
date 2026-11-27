@@ -1,45 +1,64 @@
 
-Ethernet Frame
+## 이더넷 프레임
 
-![](Attachments/Pasted%20image%2020261118193242.png)
+이더넷은 2계층에서 데이터를 프레임 단위로 주고받는다. 그냥 "랜선으로 데이터 보낼 때 이 틀에 담아서 보낸다" 정도로 생각하면 된다.
 
+![](../Attachments/Pasted%20image%2020261118193242.png)
 
-Ethernet Header
-![](Attachments/Pasted%20image%2020261118193655.png)
+프레임 앞대가리에 목적지 MAC, 출발지 MAC이 붙고, 뒤에 실제 데이터가 실린다. 그리고 맨 끝에 FCS가 붙는데 이게 좀 중요하다.
 
-FCS
-- Length : 4 bytes
-- CRC 알고리즘을 통해 위변조된 데이터를 검출
-- CRC : Cyclic Redundancy Check
+![](../Attachments/Pasted%20image%2020261118193655.png)
+
+### FCS
+
+- 4바이트짜리고, CRC(Cyclic Redundancy Check)라는 알고리즘을 돌린다.
+- 하는 일은 딱 하나. "오다가 데이터 깨졌냐 안 깨졌냐" 검사. 받는 쪽에서 CRC 다시 계산해보고 값 다르면 그냥 버린다.
+- 주의할 건 검출만 한다는 거. 깨진 걸 고쳐주진 않는다. 그냥 "야 이거 망가졌어" 하고 폐기.
 
 ---
 
-MAC Address
-- 6-byte physical address assigned to the device
-- the first 3 bytes are the OUI(Organizationally Unique Identifier). which is assigned to the company.
+## MAC 주소
 
+장비마다 박혀있는 6바이트짜리 물리 주소다.
+- 앞 3바이트는 OUI — 제조사한테 할당된 번호다. (이 앞자리만 봐도 "아 이거 인텔 랜카드네" 이런 게 나옴)
+- 뒤 3바이트는 제조사가 장비마다 알아서 붙이는 번호.
+
+---
+
+## 스위치가 프레임 처리하는 법
 
 ![](../Attachments/Pasted%20image%2020261118195334.png)
 
-Unknown Unicast frame = Flood
+스위치는 MAC 테이블 보고 "이 프레임 어느 포트로 보내지?" 를 판단한다. 동작은 크게 세 개.
 
-자신과 관계없는 Dest로 전송된 목적지의 패킷은 무시된다. 여기서 추가 설명이 되면 좋을거 같은데 ....
-Dynamic MAC addresses are removed from the MAC addreess table after 5 minutes of inactivity. ..
+- 배운다(Learning) — 프레임 들어오면 출발지 MAC이랑 들어온 포트를 테이블에 적어둔다.
+- 보낸다(Forwarding) — 목적지 MAC이 테이블에 있으면? 그 포트로만 쏙 보낸다.
+- 다 뿌린다(Flooding) — 근데 목적지 MAC을 모르면(= Unknown Unicast)? 어쩔 수 없이 들어온 포트 빼고 전 포트로 다 뿌린다. 누군가는 받겠지 하는 거.
+
+그리고 나랑 상관없는 목적지로 온 패킷은 그냥 무시하면 된다. 참고로 이 MAC 테이블은 영구가 아니라서, 5분 동안 조용하면(트래픽 없으면) 그 항목은 테이블에서 지워진다.
 
 ---
 
-Duplex
-- Half Duplex : The device cannot send and receive data at the same time. 일방향 통신에 가까움. If it is receving a frame, it must wait before sending a frame
-- Full Duplex : The devicce can send and receive data at the same time. 양방향 통신이라고 생각.
+## Duplex
 
+통신을 동시에 양방향으로 할 수 있냐 없냐 얘기다.
 
+- Half Duplex — 송신, 수신 동시에 못 함. 받는 중이면 보낼 때까지 기다려야 함. 거의 일방통행. (옛날 허브 환경)
+- Full Duplex — 동시에 주고받기 가능. 요즘 스위치 포트는 다 이거.
 
 ![](../Attachments/Pasted%20image%2020261119122526.png)
 
-In the meantime, hub simply the transfer of Data Loss. To prevent the collision of this situation they motivated CSMA/CD.
-- Carrier Sense Multiple Access
+---
+
+## CSMA/CD
+
+허브는 그냥 들어온 신호를 모든 포트로 흘려보내기만 한다. 그러다 보니 여러 놈이 동시에 보내면 충돌나고 데이터 날아간다. 이 충돌 막으려고 나온 게 CSMA/CD.
 
 ![](../Attachments/Pasted%20image%2020261119123404.png)
 
+이름 풀어보면 그냥 이런 거다.
+- 보내기 전에 회선 비었나 귀 기울여 듣고(Carrier Sense)
+- 다들 같이 쓰는 매체인데(Multiple Access)
+- 그래도 충돌나면 감지하고(Collision Detection) → 잠깐 랜덤하게 기다렸다가 다시 보냄.
 
-
+근데 이건 사실 허브/Half-Duplex 시절 얘기다. 요즘처럼 스위치 쓰고 Full-Duplex 되면 포트마다 충돌 영역이 쪼개져서 충돌 자체가 거의 안 난다. 그래서 "옛날엔 이게 필요했다" 정도로 알아두면 됨.

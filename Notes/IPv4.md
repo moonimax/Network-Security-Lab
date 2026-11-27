@@ -1,63 +1,56 @@
+
+IPv4는 3계층 프로토콜이고, IP 주소로 서로 다른 네트워크끼리 패킷을 날린다. 여기선 그 헤더가 어떤 칸들로 돼있는지 하나씩 뜯어본다.
+
 ![](../Attachments/Pasted%20image%2020261119135216.png)
 
+참고로 헤더는 최소 20바이트, 최대 60바이트. 주소는 32비트(`192.168.1.1` 이런 거).
 
+
+---
+
+### Version
 ![](../Attachments/Pasted%20image%2020261119135247.png)
-IPv4 Header
-- Length : 4 bits
--  IPv4, IPv6
+4비트짜리. 그냥 IP 버전 표시다. `4`면 IPv4, `6`이면 IPv6.
 
 
+### IHL (Internet Header Length)
 ![](../Attachments/Pasted%20image%2020261119135239.png)
-Internet Head Length
-- Header의 총 길이 유추가 가능하게 지시해주는 역할
-- Length : 4 bits
-- 최소 4*5 = 20 byte - 최대 4 * 15= 60 byte
+헤더가 얼마나 긴지 알려주는 칸. 4비트고, 단위가 4바이트라서 최소 4×5=20바이트, 최대 4×15=60바이트. 옵션 없으면 보통 값이 5(=20바이트)로 박혀있다.
 
+
+### DSCP
 ![](../Attachments/Pasted%20image%2020261119135231.png)
-DSCP
-- Differentiatied Services Code Point
-- Length : 6 bits
-- QoS
-	- 패킷 지연율이나 전송률 담당
+6비트. QoS 담당이다. 쉽게 말해 "이 패킷 급한 거니까 먼저 보내줘" 하는 우선순위 표시. 음성통화(VoIP) 같은 거 밀어줄 때 쓴다.
 
 
+### ECN
 ![](../Attachments/Pasted%20image%2020261119142519.png)
-ECN Field
-- Stands for explicit confgestion notification
-- Priveides end-to-end of network congestion without droppping packet.
+혼잡 알림. 길 막히면 보통 패킷을 버려서 "아 막혔구나" 알게 하는데, 얘는 패킷 안 버리고도 양쪽한테 "지금 혼잡함" 하고 알려준다.
 
+
+### Total Length
 ![](../Attachments/Pasted%20image%2020261119142527.png)
-Total length field
- : Indicates the total length of packet(L3 header segment) unlike IHL Header.
+IHL이 "헤더만" 길이였다면, 얘는 헤더 + 데이터 합친 패킷 전체 길이다. 최대 65,535바이트.
 
+
+### Identification
 ![](../Attachments/Pasted%20image%2020261119142535.png)
-Identification field
-- compose of the same value in the field that fragmmented due to being too large.
+패킷이 너무 커서 쪼개질(단편화) 때 쓴다. 같은 원본에서 쪼개진 조각들은 이 값이 다 똑같다. 그래야 받는 쪽이 "아 이것들 원래 한 몸이었지" 하고 다시 합친다.
 
+
+### Flags
 ![](../Attachments/Pasted%20image%2020261119142542.png)
-Flags field
-- Control/ identify fragments
-- 3 bits
-- DF(Don't Fragment) - 단편화 멈춤
-- MF(More Fragment) - 뒤에 이어지는 조각이 있음을 뜻함
+3비트짜리 단편화 제어.
+- DF (Don't Fragment) — 쪼개지 마.
+- MF (More Fragment) — 뒤에 조각 더 있음. (마지막 조각은 0)
 
 
-
-Fragment Offset field
-- 단편화되거나 단편화되지 않은 Fragment를 찾아내서 IP 패킷을 찾는 위치이다.
-
+### Fragment Offset
+쪼개진 조각이 원본의 어디쯤에 들어가는지 위치값. 이거 보고 순서 맞춰서 재조립한다.
 
 
-TTL
-- Time to Live
-- 패킷이 사라지지 않고 계속 유지되어 무한으로 네트워크에 잔류하는 것을 막는 기능
+### TTL (Time To Live)
+패킷이 네트워크에서 영원히 떠도는 걸 막는 장치. 라우터 하나 거칠 때마다 1씩 깎이고, 0 되면 버려진다. 라우팅 루프 돌다 무한정 안 돌게 하는 안전장치. `traceroute`가 이 TTL 깎이는 걸 역이용해서 경로를 추적한다.
 
-
-
-
-
-
-
-
-
+---
 
