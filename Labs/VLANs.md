@@ -1,59 +1,113 @@
-![](../Attachments/XSS%20find1.mp4)![](Attachments/Pasted%20image%2020261124183657.png)
+## VLAN이 뭐냐
 
-아래 문제를 해결하기 위해서는 다음과 같은 순서를 따라야 한다. 
-먼저, 각 PC에서 어떤 ip를 할당해야 적합한지 다 그려야한다.
-이후에 Gateway 주소로 사용할 적합한 Subnet 주소를 알아야 한다. 그 이후에 R1의 주소를 정할 수 있다.
+스위치 하나를 논리적으로 여러 개로 쪼개는 기술이다. 물리적으로는 같은 스위치에 꽂혀있어도, VLAN이 다르면 서로 말을 못 섞는다. 브로드캐스트가 VLAN 선을 못 넘거든.
 
-먼저 PC1부터 진행주도록 하자.
-![](../Attachments/Pasted%20image%2020261124184215.png)
+그래서 VLAN 다른 애들끼리 통신하려면 3계층 장비(라우터나 L3 스위치)를 거쳐야 한다. 
+쓰는 이유는 뻔하다 브로드캐스트 범위 줄여서 성능 챙기고, 부서별로 갈라서 보안 챙기고, 물리 배치 신경 안 쓰고 묶고 싶은 대로 묶고.
 
-![](../Attachments/Pasted%20image%2020261124184354.png)
+알아둘 포트 두 종류:
 
+- Access 포트 — VLAN 하나에만 속하는 포트. PC 같은 단말이 꽂힌다.
+- Trunk 포트 — 여러 VLAN을 한 선으로 몰아서 보내는 포트. 스위치끼리, 스위치-라우터 사이. (이건 Trunk 노트에서 따로)
 
-PC2는 다음과 같이 설정해주자.
-![](../Attachments/Pasted%20image%2020261124184525.png)
-![](../Attachments/Pasted%20image%2020261124184704.png)
+---
 
+## 실습 영상 (전체 시연)
 
-다른 Subnet을 사용해주는 PC3부터는 Default Gateway를 다르게 설정해줘야한다. 위에서 설정한 것과 동일하게 broadcast address로 지정할 영역을 제외한 .126으로 만들어줘야한다.
+<video src="https://github.com/moonimax/Network-Security-Lab/raw/main/Attachments/XSS%20find1.mp4" controls width="640"></video>
 
-![](../Attachments/Pasted%20image%2020261124184902.png)
-![](../Attachments/Pasted%20image%2020261124184948.png)
+안 돌아가면: 영상 1 보기
 
+(참고로 이 파일 이름이 `XSS find1.mp4`로 돼있는데 내용은 VLAN 실습이다. 정리할 때 `vlan_demo1.mp4` 같은 걸로 바꾸고 여기 참조도 같이 바꾸는 게 깔끔하다.)
 
-이어서 PC4, PC5, PC6를 해주면... 설정이 완료가 될 것이다.
-그래서 1차적으로 PC에 맞는 ip와 gateway 설정을 완료해주었다.
+../Attachments/Pasted image 20261124183657.png
 
-![](../Attachments/Pasted%20image%2020261124185813.png)
-그리고 나서 위에 그림처럼 케이블이 연결되지 않는 인터페이스끼리 서로 케이블을 이어주자.
+---
 
-그 다음은 R1 라우터와 연결되어 있는 모든 인터페이스 설정을 이어가도록 하자.
-![](../Attachments/Pasted%20image%2020261124190252.png)
+## 1. PC마다 IP / 게이트웨이부터 깔기
 
-![](../Attachments/Pasted%20image%2020261124190449.png)![](../Attachments/Pasted%20image%2020261124190506.png)
+순서가 중요하다. 먼저 각 PC에 어떤 IP를 줄지 다 그려놓고 → 게이트웨이로 쓸 서브넷 주소를 정하고 → 그 다음에 R1 주소를 정한다.
 
+### PC1부터
 
-그리고 다시 이어서 SW1 스위치에서 switchport mode acccess 기능을 통해서 VLAN에 속하는 인터페이스들을 설정해줘야한다.
-![](../Attachments/Pasted%20image%2020261124191023.png)
+../Attachments/Pasted image 20261124184215.png
 
+../Attachments/Pasted image 20261124184354.png
 
-그렇게 하게 된다면 최종적으로는 VLAN은 아래와 같이 설정을 마무리하게 된다.
+### PC2
 
-![](../Attachments/Pasted%20image%2020261124191131.png)
+../Attachments/Pasted image 20261124184525.png
 
-오예~~~
-이어서 과제에 있었던 VLAN 이름까지 바꿔주도록 하자.
+../Attachments/Pasted image 20261124184704.png
 
-![](../Attachments/Pasted%20image%2020261124191303.png)
+### PC3부터는 서브넷이 다름
 
+PC3부터는 다른 서브넷을 쓰니까 게이트웨이도 다르게 잡아야 한다. 앞이랑 똑같이 브로드캐스트로 쓸 자리 빼고 `.126`을 게이트웨이로.
 
-최종적으로 마지막 연결 확인 단계에서 각 PC1, PC3, PC5에서 ping을 하게되면 Router의 경로를 지나 broadcast로 맺어진 end-point 단말과 소통이 가능해진다. 
+../Attachments/Pasted image 20261124184902.png
 
-![](../Attachments/Pasted%20image%2020261124191546.png)
+../Attachments/Pasted image 20261124184948.png
 
+(왜 `.126`이냐면, `/25`(255.255.255.128) 서브넷이면 호스트가 `.1~.126`이고 `.127`이 브로드캐스트다. 그래서 마지막 호스트인 `.126`을 게이트웨이로 쓴 거. 서브넷 넘어가면 게이트웨이도 그에 맞게 바뀐다.)
 
-자 이번에는 Broadcast ICMP를 보내 VLAN안에 있는 단말과만 소통이 가능한지도 확인해보도록 하자.
+PC4, 5, 6도 똑같이 하면 1차로 IP/게이트웨이 세팅 끝.
 
-![](../Attachments/XSS%20find1%201.mp4)
+../Attachments/Pasted image 20261124185813.png
 
-아주 깔끔하게 세팅된 상황을 볼 수 있다!
+그리고 아직 안 이어진 인터페이스끼리 케이블 쭉 연결.
+
+---
+
+## 2. R1 인터페이스 설정
+
+R1에 물린 인터페이스들 다 잡아준다.
+
+../Attachments/Pasted image 20261124190252.png
+
+../Attachments/Pasted image 20261124190449.png
+
+../Attachments/Pasted image 20261124190506.png
+
+---
+
+## 3. SW1에서 Access 포트로 VLAN 꽂기
+
+SW1 가서 `switchport mode access`로 각 포트를 해당 VLAN에 넣어준다.
+
+../Attachments/Pasted image 20261124191023.png
+
+그러면 최종적으로 VLAN이 이렇게 잡힌다.
+
+../Attachments/Pasted image 20261124191131.png
+
+이어서 과제에 있던 VLAN 이름도 바꿔준다.
+
+../Attachments/Pasted image 20261124191303.png
+
+명령어는 대충 이런 식:
+
+```
+SW1(config)# vlan 10
+SW1(config-vlan)# name SALES
+SW1(config)# interface fa0/1
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport access vlan 10
+```
+
+---
+
+## 4. Ping으로 확인
+
+PC1, PC3, PC5에서 ping 때리면 라우터 경로 거쳐서 통신된다.
+
+../Attachments/Pasted image 20261124191546.png
+
+### Broadcast ICMP로 격리 확인
+
+이번엔 Broadcast ICMP 날려서 같은 VLAN 안 단말끼리만 되는지 확인.
+
+<video src="https://github.com/moonimax/Network-Security-Lab/raw/main/Attachments/XSS%20find1%201.mp4" controls width="640"></video>
+
+안 돌아가면: 영상 2 보기
+
+깔끔하게 잘 갈렸다. 핵심은 브로드캐스트가 VLAN 선을 못 넘는다는 거. 그래서 같은 VLAN이면 응답 오고, 다른 VLAN이면 (라우팅 없으면) 답이 없어야 정상. 이걸로 VLAN이 제대로 격리됐는지 확인하는 거다.
